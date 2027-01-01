@@ -1,5 +1,5 @@
 # Deploys a release build to a Meta release channel, in order:
-# version bump, validation, release export, upload.
+# version bump, validation, release export, upload, Meta's malware and security checks.
 #
 #   powershell -File tools/deploy_quest.ps1 -Channel alpha -Notes "Shuffled boss cycle"
 #   powershell -File tools/deploy_quest.ps1 -Channel beta -VersionName 1.1.0 -Notes "..."
@@ -97,13 +97,18 @@ try {
     $apk = Join-Path $projectRoot 'builds\phantom-fury-release.apk'
     $uploadNotes = if ($Notes) { "$Notes (v$versionName code $newCode, $commit)" } else { "v$versionName code $newCode, $commit" }
     & powershell -NoProfile -ExecutionPolicy Bypass -File (Join-Path $PSScriptRoot 'upload_quest_build.ps1') -Channel $Channel -Apk $apk -Notes $uploadNotes
-    if ($LASTEXITCODE -ne 0) { throw 'Upload failed' }
+    # 2 and 124 mean the build is up but the checks failed or had no verdict, so the version code
+    # is spent and the details below still matter.
+    $uploadExit = $LASTEXITCODE
+    if ($uploadExit -notin 0, 2, 124) { throw 'Upload failed' }
 
     $sha = (Get-FileHash $apk -Algorithm SHA256).Hash.ToLower()
     Write-Host ''
-    Write-Host "Deployed v$versionName (code $newCode) from $commit to channel '$Channel'."
+    Write-Host "Uploaded v$versionName (code $newCode) from $commit to channel '$Channel'."
     Write-Host "APK sha256 $sha"
     Write-Host "Next: push the bump commit, add testers to '$Channel' in the dashboard, and log the build in development/Playtest_Log.md."
+    if ($uploadExit -eq 124) { Write-Warning "Meta's checks gave no verdict. Look at the build in the dashboard before telling testers." }
+    if ($uploadExit -eq 2) { throw "Code $newCode is uploaded, but Meta's checks did not pass. Look at the build in the dashboard." }
 } finally {
     Pop-Location
 }

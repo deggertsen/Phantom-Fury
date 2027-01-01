@@ -13,11 +13,19 @@
 #
 # The utility is looked for on PATH, then at %APPDATA%\PhantomFray\ovr-platform-util.exe.
 # Download it from the Meta developer site (Distribute > Platform Command Line Utility).
+#
+# After the upload the script waits for Meta's malware and security checks. Exit codes:
+#   0    uploaded, and the checks passed
+#   1    not uploaded
+#   2    uploaded, but the checks failed or the wait broke off: see the dashboard
+#   124  uploaded, but the checks gave no verdict, mostly from outlasting -CheckTimeoutSeconds
+# Waiting needs utility version 211 or later (`ovr-platform-util self-update`).
 param(
     [Parameter(Mandatory = $true)] [string] $Channel,
     [string] $Apk,
     [string] $Notes = '',
-    [ValidateSet('TEENS_AND_ADULTS', 'MIXED_AGES', 'CHILDREN')] [string] $AgeGroup = 'TEENS_AND_ADULTS'
+    [ValidateSet('TEENS_AND_ADULTS', 'MIXED_AGES', 'CHILDREN')] [string] $AgeGroup = 'TEENS_AND_ADULTS',
+    [ValidateRange(1, 86400)] [int] $CheckTimeoutSeconds = 1800
 )
 $ErrorActionPreference = 'Stop'
 
@@ -45,11 +53,33 @@ if (-not (Test-Path $utilPath)) {
     throw "ovr-platform-util not found on PATH or at $utilPath. Download it from https://developers.meta.com/horizon/resources/publish-reference-platform-command-line-utility/ and put it there."
 }
 
-$arguments = @('upload-quest-build', '--age-group', $AgeGroup, '--app-id', $appId, '--apk', $Apk, '--channel', $Channel)
+# Older utilities ignore the wait option without a word, which would read as the checks passing.
+$version = [regex]::Match(((& $utilPath version) -join "`n"), '(\d+)\.\d+\.\d+').Groups[1].Value
+if (-not $version -or [int]$version -lt 211) {
+    throw "ovr-platform-util at $utilPath is version '$version'; waiting for Meta's checks needs 211 or later. Run: & '$utilPath' self-update"
+}
+
+$arguments = @('upload-quest-build', '--age-group', $AgeGroup, '--app-id', $appId, '--apk', $Apk, '--channel', $Channel,
+    '--wait-for-postprocessing', '--postprocessing-timeout-seconds', $CheckTimeoutSeconds)
 if ($token) { $arguments += @('--token', $token) } else { $arguments += @('--app-secret', $appSecret) }
 if ($Notes) { $arguments += @('--notes', $Notes) }
 
 Write-Host "Uploading $(Split-Path -Leaf $Apk) to channel '$Channel' as app $appId ($AgeGroup)"
-& $utilPath @arguments
-if ($LASTEXITCODE -ne 0) { throw "Upload failed with exit code $LASTEXITCODE" }
-Write-Host "Uploaded. Add testers to the '$Channel' channel in the developer dashboard if they are not on it yet."
+& $utilPath @arguments | Tee-Object -Variable output
+$code = $LASTEXITCODE
+# The utility also exits non-zero when the upload worked and the checks did not. It prints the
+# build ID once the build is up, which tells the two apart.
+$text = $output -join "`n"
+$build = [regex]::Match($text, 'Created Build ID: (\d+)').Groups[1].Value
+if ($code -ne 0 -and -not $build) { throw "Upload failed with exit code $code" }
+# An end state the utility does not know exits 0 with only a warning, so look for the pass itself.
+if ($code -ne 0 -or $text -notmatch 'Postprocessing checks passed') {
+    $results = "https://developer.oculus.com/manage/applications/$appId/builds/$build/test-results/"
+    if ($code -in 0, 124) {
+        Write-Warning "Build $build is uploaded, but Meta's checks gave no verdict (waited up to $CheckTimeoutSeconds seconds). See $results"
+        exit 124
+    }
+    Write-Warning "Build $build is uploaded, but Meta's checks did not pass (exit code $code). See $results"
+    exit 2
+}
+Write-Host "Uploaded, and Meta's checks passed. Add testers to the '$Channel' channel in the developer dashboard if they are not on it yet."
