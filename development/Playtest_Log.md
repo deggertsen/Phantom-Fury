@@ -155,3 +155,9 @@ Not a play session: David's answers to the difficulty layout ([Difficulty_Matrix
 Fifth alpha build. Channel alpha, app 1380039785197018, build ID 1416704661530530, APK sha256 f1ef3a26b6a921848ed488facca734db6ba4d49bb6935b4eb53c4c053666c61c (131.2 MB). Notes: Chen's phantom warnings now track incoming threats; text labels removed from rifts and turn chevrons (PRs #24, #25). Meta's validation and compatibility tests were still running at upload time.
 
 Things to feel on this build: whether Chen's warnings land in time for the phantom they name, and whether rifts and turns still read clearly without their labels.
+
+### 2027-01-01 — alpha channel build, v1.0.0 code 7, commit bb473a2
+
+Sixth alpha build. Channel alpha, app 1380039785197018, build ID 1531924726675189, APK sha256 6b1ccf8692db332f334405731e6fbc5a830993bbc7bbe3254a2dace19463ff60 (131.2 MB). Notes: the pillars that stood between the player and the rifts are gone from every site (PR #26). Meta's validation and compatibility tests were still running at upload time.
+
+Things to feel on this build: whether the view to the rifts is clear at every bearing, and whether the open pad still feels anchored with only the dashed floor ring marking its edge. The removal was checked on desktop only before this build.
