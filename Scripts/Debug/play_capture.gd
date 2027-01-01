@@ -40,8 +40,9 @@ func _ready() -> void:
 	_press(KEY_ESCAPE)
 	await _wait(0.5)
 	await _capture_city_tiers()
-	_press(KEY_ENTER)
-	await _wait(0.8)
+	# Enter deploys only from an open city, so open the home city as OPEN on its card would.
+	_main.get_node("GameFlowController")._on_menu_action(&"world_open")
+	await _wait(2.0)
 	await _capture("02c-deploy")
 	_press(KEY_ENTER)
 	await _wait(2.0)
