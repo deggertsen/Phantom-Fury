@@ -4,7 +4,7 @@ extends RefCounted
 ## The set dressing for each breach site, built from seeds so every visit looks the same.
 ## The rules every site keeps:
 ## - Nothing between waist height (1.5 m) and 20 m up stands inside 20 m: rifts open 10 to
-##   16 m out at any bearing, and the pad, pylons and veins must read the same everywhere.
+##   16 m out at any bearing, and the pad and veins must read the same everywhere.
 ## - Dark, low-saturation surroundings, so blue, green, pink and yellow phantoms stand out.
 ## - Toward -Z (the front arc, where The Maw opens) the skyline stays low and broken, so the
 ##   burning sky there shows.

@@ -387,7 +387,7 @@ static func asks(state: String) -> String:
 	match state:
 		STATE_CONSUMED: return "Behind the front, out of reach. Nothing can be done here until the front is pushed back to it. No city is ever permanently lost."
 		STATE_OVERRUN: return "A phantom every second or two. Squats, jumps, side-steps, and push-ups. Clear room to jump."
-		STATE_DANGER: return "Shorter tells, faster lunges. Hold the line while Chen's team seals from the pylons. Every hold here keeps the front off the next city."
+		STATE_DANGER: return "Shorter tells, faster lunges. Hold the line while Chen's team seals from the perimeter. Every hold here keeps the front off the next city."
 		STATE_THREATENED: return "Hands, block, dodge. Seal rifts and keep the front far away. Easy on the body; Assist is a session toggle."
 		_: return "No threat detected. There is nothing to fight here tonight; the front is far away."
 
@@ -631,7 +631,7 @@ static func kind_label(kind: String) -> String:
 static func kind_summary(kind: String) -> String:
 	match kind:
 		KIND_SINGLE: return "Four rifts in turn, each a little faster. Punch everything that comes through and shut the door."
-		KIND_HOLD: return "Chen's team seals from the pylons. Keep the phantoms off you until they finish."
+		KIND_HOLD: return "Chen's team seals from the perimeter. Keep the phantoms off you until they finish."
 		KIND_FIRST_CHARGE: return "Four rifts, and pinks join the fight. Punch the feed, step aside from the charges, and finish the series."
 		KIND_FLURRY: return "A fast, steady stream of yellow and blue. Keep your hands moving and block or dodge the odd one."
 		KIND_DUAL: return "Two pairs of rifts, out of step in one view, with pinks charging between them."

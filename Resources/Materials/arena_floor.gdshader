@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded;
 
 // The breach site floor: wet dark concrete, the RSF deployment pad with its safe ring and
-// pylon line, and violet corruption veins spreading from every open rift. The veins pull
+// perimeter line, and violet corruption veins spreading from every open rift. The veins pull
 // back as a rift weakens, so sealing progress shows on the ground.
 
 uniform sampler2D noise_tex : filter_linear_mipmap, repeat_enable;
@@ -10,7 +10,7 @@ uniform vec3 ground_color : source_color = vec3(0.022, 0.026, 0.04);
 uniform vec3 rsf_color : source_color = vec3(0.08, 0.7, 1.0);
 uniform vec3 breach_color : source_color = vec3(0.6, 0.22, 1.0);
 uniform float safe_radius = 1.375;
-uniform float pylon_radius = 6.5;
+uniform float perimeter_radius = 6.5;
 // Each open rift: x and y are its floor position (world X and Z), w is how hard it corrupts.
 uniform vec4 rifts[4];
 // The boss turn: veins racing out from a rift at (x, y) to z metres, under the player's feet.
@@ -81,6 +81,6 @@ void fragment() {
 	col += rsf_color * smoothstep(0.43, 0.49, hex_edge(p * 1.25)) * pad * 0.16;
 	col += rsf_color * exp(-abs(d - safe_radius) * 70.0) * 1.1;
 	float dash = step(0.35, fract(atan(p.y, p.x) * 16.0 / PI));
-	col += rsf_color * exp(-abs(d - pylon_radius) * 30.0) * 0.35 * dash;
+	col += rsf_color * exp(-abs(d - perimeter_radius) * 30.0) * 0.35 * dash;
 	ALBEDO = col * (1.0 - blackout);
 }

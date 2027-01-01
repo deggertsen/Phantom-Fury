@@ -5,8 +5,6 @@ extends RefCounted
 ## whole skyline is one draw call.
 
 const CITY_SHADER := preload("res://Resources/Materials/breach_city.gdshader")
-const CYAN := Color(0.08, 0.7, 1.0)
-const VIOLET := Color(0.6, 0.3, 1.0)
 
 ## A ring of dead towers 46 to 110 m out. Towers ahead (toward -Z) stay low, so the sky over
 ## the front arc, where The Maw opens, is not hidden when it burns.
@@ -36,7 +34,7 @@ static func city(seed_value: int = 11) -> MeshInstance3D:
 	city_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return city_mesh
 
-## Broken concrete scattered between the pylons and the city.
+## Broken concrete scattered between the pad and the city.
 static func rubble(seed_value: int = 5) -> MeshInstance3D:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
@@ -61,78 +59,6 @@ static func rubble(seed_value: int = 5) -> MeshInstance3D:
 	rubble_mesh.material_override = material
 	rubble_mesh.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	return rubble_mesh
-
-## Eight RSF field emitters on the boundary, turned 22.5 degrees so none stands between
-## the player and a rift straight ahead. Shafts, strips and beacons are one mesh; the
-## beacon halos are one multimesh.
-static func pylons(radius: float = 6.5) -> Node3D:
-	var root := Node3D.new()
-	root.name = "RSFPylons"
-	var shaft := CylinderMesh.new()
-	shaft.top_radius = 0.1
-	shaft.bottom_radius = 0.22
-	shaft.height = 3.1
-	shaft.radial_segments = 6
-	shaft.rings = 1
-	var strip := BoxMesh.new()
-	strip.size = Vector3(0.035, 2.3, 0.02)
-	var beacon := SphereMesh.new()
-	beacon.radius = 0.11
-	beacon.height = 0.22
-	beacon.radial_segments = 4
-	beacon.rings = 2
-	var shafts := SurfaceTool.new()
-	var cyan := SurfaceTool.new()
-	var violet := SurfaceTool.new()
-	for st in [shafts, cyan, violet]:
-		st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var halos := MultiMesh.new()
-	halos.transform_format = MultiMesh.TRANSFORM_3D
-	halos.use_colors = true
-	halos.instance_count = 8
-	var halo_quad := QuadMesh.new()
-	halo_quad.size = Vector2(1.0, 1.0)
-	halos.mesh = halo_quad
-	for i in 8:
-		var angle := TAU * float(i) / 8.0 + TAU / 16.0
-		var base := Vector3(sin(angle) * radius, 0.0, cos(angle) * radius)
-		var facing := Basis.looking_at(-base.normalized(), Vector3.UP)
-		var glow: SurfaceTool = cyan if i % 2 == 0 else violet
-		shafts.append_from(shaft, 0, Transform3D(facing, base + Vector3.UP * 1.55))
-		glow.append_from(strip, 0, Transform3D(facing, base + Vector3.UP * 1.55 + facing * Vector3(0.0, 0.0, -0.17)))
-		glow.append_from(beacon, 0, Transform3D(facing, base + Vector3.UP * 3.3))
-		halos.set_instance_transform(i, Transform3D(Basis(), base + Vector3.UP * 3.3))
-		halos.set_instance_color(i, CYAN if i % 2 == 0 else VIOLET)
-	var mesh := shafts.commit()
-	cyan.commit(mesh)
-	violet.commit(mesh)
-	var metal := StandardMaterial3D.new()
-	metal.albedo_color = Color(0.06, 0.075, 0.11)
-	metal.metallic = 0.6
-	metal.roughness = 0.4
-	mesh.surface_set_material(0, metal)
-	mesh.surface_set_material(1, _unshaded(CYAN))
-	mesh.surface_set_material(2, _unshaded(VIOLET))
-	var body := MeshInstance3D.new()
-	body.name = "Emitters"
-	body.mesh = mesh
-	body.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(body)
-	var halo_material := GlowSprite.material(Color.WHITE, 0.85)
-	halo_material.vertex_color_use_as_albedo = true
-	var beacons := MultiMeshInstance3D.new()
-	beacons.name = "BeaconGlow"
-	beacons.multimesh = halos
-	beacons.material_override = halo_material
-	beacons.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(beacons)
-	return root
-
-static func _unshaded(color: Color) -> StandardMaterial3D:
-	var material := StandardMaterial3D.new()
-	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	material.albedo_color = color
-	return material
 
 ## Four walls and a roof. UV is facade meters, UV2.x the tower height, COLOR.r its seed.
 static func tower(st: SurfaceTool, xform: Transform3D, size: Vector3, seed_value: float) -> void:

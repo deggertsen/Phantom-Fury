@@ -1,7 +1,7 @@
 class_name BreachSites
 extends RefCounted
 
-## The places a mission can play. Every site keeps the RSF deployment pad, the pylon ring, and
+## The places a mission can play. Every site keeps the RSF deployment pad and
 ## the hex floor with its corruption veins exactly as they are; a site changes only the sky, the
 ## light and fog, the ground past the pad, and one merged set-dressing mesh (SiteDressing).
 ## Sites carry no in-world place names, so one site can stand in for many places on the map.
