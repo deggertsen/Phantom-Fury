@@ -29,10 +29,10 @@ What it does, so failures can be read:
 - Runs the editor import and the validation runner. The known flaky `_validate_arc_motion` failure is retried once; any other failure stops the deploy.
 - Commits the bump as "Bump version code to N for the <channel> channel."
 - Exports `builds/phantom-fury-release.apk` with the release keystore, with the Gradle daemon disabled so the export exits.
-- Uploads with `tools/upload_quest_build.ps1` (age group TEENS_AND_ADULTS, release notes with version and commit).
+- Uploads with `tools/upload_quest_build.ps1` (age group TEENS_AND_ADULTS, release notes with version and commit), then waits up to 30 minutes for Meta's malware and security checks.
 - Prints the version, code, commit, and APK SHA-256.
 
-The export takes about four minutes. Run the script in the background and wait for it; do not poll.
+The export takes about four minutes, and Meta's checks come on top. Run the script in the background and wait for it; do not poll.
 
 ## After it succeeds
 
@@ -49,5 +49,8 @@ The export takes about four minutes. Run the script in the background and wait f
 - **Validation failed**: fix the failure on main first; do not deploy around it with `-SkipValidation`.
 - **Export failed**: see [Quest_Export_Guide.md](../../../development/Quest_Export_Guide.md); usually the Android template or JDK path.
 - **Upload rejected for the version code**: someone uploaded a higher code by hand. Set `version/code` in `export_presets.cfg` above it and rerun.
+- **"Meta's checks did not pass"**: the build is uploaded and its version code is spent, so still push the bump and log the build, marked as failed. Read the reason at the test-results link, fix it, and deploy again.
+- **"Meta's checks gave no verdict"** (a warning, not a failure): the build is uploaded. Push and log as usual, and tell the user to look at the test-results link before telling testers.
+- **"needs 211 or later"**: the utility is too old to wait for the checks. Nothing was uploaded. Run `ovr-platform-util.exe self-update`, then upload the APK already built with `tools/upload_quest_build.ps1`.
 - **Utility not found**: `ovr-platform-util.exe` belongs in `%APPDATA%\PhantomFray\` or on PATH.
 - Anything the upload prints about packaging, signing, or the manifest is a store packaging check; compare against [Meta_VRC_Evidence.md](../../../development/Meta_VRC_Evidence.md) and fix before retrying.

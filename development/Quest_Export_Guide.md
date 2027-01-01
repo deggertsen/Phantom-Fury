@@ -83,7 +83,7 @@ By hand:
 
 1. Bump `version/code` in `export_presets.cfg` under the Quest Release preset. Meta rejects an upload whose version code is not higher than the last one on any channel.
 2. Build: `powershell -File tools/build_quest_release.ps1`.
-3. Upload: `powershell -File tools/upload_quest_build.ps1 -Channel alpha -Notes "what changed"`. The script passes `--age-group TEENS_AND_ADULTS`; without an age group Meta leaves the build in draft.
+3. Upload: `powershell -File tools/upload_quest_build.ps1 -Channel alpha -Notes "what changed"`. The script passes `--age-group TEENS_AND_ADULTS`; without an age group Meta leaves the build in draft. It then waits up to 30 minutes (`-CheckTimeoutSeconds`) for Meta's malware and security checks, and its exit code says whether the upload or the checks failed. The wait needs utility version 211 or later.
 4. In the dashboard, add testers to the channel by email. They install from Library, My Preview Apps.
 5. Record the version code, commit, and channel in `development/Playtest_Log.md` so tester reports can be matched to a build.
 
