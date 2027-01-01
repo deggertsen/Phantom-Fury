@@ -199,5 +199,5 @@ Final confrontation: All of this could build up to a climactic mission where you
 9. The Failsafe and the Recovery Team:
    - The gauntlets draw on the Striker's own life force, so Dr. Chen reads the Striker's vitals live through them. That is how she knows, over comms, the moment a Striker starts to fade.
    - If a Striker's life force collapses, the gauntlets' failsafe inverts the ERM and dumps its whole charge at once. The burst throws every Phantom off the Striker and stops the drain, but it knocks the Striker out and leaves the gauntlets spent.
-   - An RSF recovery team waits at the pylon line on every deployment. When the failsafe fires, they go in and drag the Striker clear. The Striker survives, but the breach stays open, and the failsafe has to recharge before the next attempt.
+   - An RSF recovery team waits at the perimeter line on every deployment. When the failsafe fires, they go in and drag the Striker clear. The Striker survives, but the breach stays open, and the failsafe has to recharge before the next attempt.
    - Strikers are never consumed in the field. Failing a mission means being pulled out, not dying, which is why a Striker can go back into the same breach and try again.

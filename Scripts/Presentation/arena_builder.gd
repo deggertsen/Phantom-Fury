@@ -1,6 +1,6 @@
 extends Node3D
 
-## Dresses the breach site: the floor, the RSF pylons, and the site itself (BreachSites): its
+## Dresses the breach site: the floor and the site itself (BreachSites): its
 ## sky, light, ground past the pad, and set dressing. The floor's corruption veins follow
 ## whichever rifts are open and fade as they seal.
 
@@ -15,8 +15,6 @@ const BOSS_LIGHT := Color(0.85, 0.12, 0.3)
 var _floor_material: ShaderMaterial
 ## Rift instance id -> [floor position, corruption strength].
 var _corruption: Dictionary = {}
-var _pylons: Node3D
-var _pylon_colors: Dictionary = {}
 var _environment: Environment
 var _sun: DirectionalLight3D
 var _ambient_color: Color
@@ -34,8 +32,6 @@ func _ready() -> void:
 	add_to_group("ArenaPresentation")
 	CreatureMesh.prewarm()
 	_build_floor()
-	_pylons = BreachCity.pylons()
-	add_child(_pylons)
 	_cache_boss_mood_targets()
 	apply_site(BreachSites.DEFAULT)
 	var vfx := CombatVFX.new()
@@ -46,7 +42,7 @@ func _ready() -> void:
 
 ## Plays the arena at `id`: a site or a world-map district from BreachSites.ids(). Unknown ids
 ## play at the Dead City. Swaps the set dressing and sets the sky, light, fog, and ground; the
-## pad, pylons, and veins stay as they are. Call it before a mission deploys, not mid-fight:
+## pad and veins stay as they are. Call it before a mission deploys, not mid-fight:
 ## the sky's change re-renders the radiance map once.
 func apply_site(id: String) -> void:
 	var site := BreachSites.resolve(id)
@@ -141,11 +137,9 @@ func _update_corruption(delta: float) -> void:
 	_floor_material.set_shader_parameter("rifts", packed)
 
 ## The Maw's turn, 0 (none) to 1 (torn): veins race from the rift under the player's feet, the
-## sky behind the rift burns, the pylons flicker and dim, and the light shifts toward the boss's colour.
-## Reduced Flashes caps the light shift and holds the pylons steady. The world changes; the
-## player's view never moves.
+## sky behind the rift burns, and the light shifts toward the boss's colour. Reduced Flashes
+## caps the light shift. The world changes; the player's view never moves.
 func set_boss_mood(amount: float, rift_position: Vector3, head: Vector3) -> void:
-	var calm := _reduced_flashes()
 	var changed := not is_equal_approx(amount, _boss_mood)
 	_boss_mood = clampf(amount, 0.0, 1.0)
 	if _floor_material:
@@ -159,22 +153,15 @@ func set_boss_mood(amount: float, rift_position: Vector3, head: Vector3) -> void
 		if current == null or not is_equal_approx(float(current), stepped):
 			sky.set_shader_parameter("boss_azimuth", atan2(rift_position.x - head.x, head.z - rift_position.z))
 			sky.set_shader_parameter("boss_mood", stepped)
-	var flicker := 1.0
-	if not calm and _boss_mood > 0.0 and _boss_mood < 1.0:
-		flicker = 0.45 + 0.55 * randf()
-	var lit := lerpf(1.0, 0.35, _boss_mood) * flicker * (1.0 - _blackout)
-	for material in _pylon_colors:
-		var base: Color = _pylon_colors[material]
-		(material as StandardMaterial3D).albedo_color = Color(base.r * lit, base.g * lit, base.b * lit, base.a * (lit if material.transparency != BaseMaterial3D.TRANSPARENCY_DISABLED else 1.0))
-	var shift := _boss_mood * (0.35 if calm else 0.7)
+	var shift := _boss_mood * (0.35 if _reduced_flashes() else 0.7)
 	if _environment:
 		_environment.ambient_light_color = _ambient_color.lerp(BOSS_LIGHT, shift)
 	if _sun:
 		_sun.light_color = _sun_color.lerp(BOSS_LIGHT, shift)
 
-## The boss turn's blackout, 0 to 1: the sun, the ambient light, the sky, the floor, and the
-## pylons go out together, leaving only the rift (which is unshaded and keeps its own light).
-## Called every frame while it changes; set_boss_mood applies it to the pylons.
+## The boss turn's blackout, 0 to 1: the sun, the ambient light, the sky, and the floor
+## go out together, leaving only the rift (which is unshaded and keeps its own light).
+## Called every frame while it changes.
 func set_blackout(amount: float) -> void:
 	_blackout = clampf(amount, 0.0, 1.0)
 	if _floor_material:
@@ -187,15 +174,6 @@ func set_blackout(amount: float) -> void:
 		_environment.fog_light_energy = _fog_energy * (1.0 - _blackout * 0.9)
 
 func _cache_boss_mood_targets() -> void:
-	var emitters := _pylons.get_node_or_null("Emitters") as MeshInstance3D
-	if emitters and emitters.mesh:
-		for surface in range(1, emitters.mesh.get_surface_count()):
-			var material := emitters.mesh.surface_get_material(surface) as StandardMaterial3D
-			if material:
-				_pylon_colors[material] = material.albedo_color
-	var halos := _pylons.get_node_or_null("BeaconGlow") as GeometryInstance3D
-	if halos and halos.material_override is StandardMaterial3D:
-		_pylon_colors[halos.material_override] = (halos.material_override as StandardMaterial3D).albedo_color
 	var world := get_node_or_null("../WorldEnvironment") as WorldEnvironment
 	if world and world.environment:
 		_environment = world.environment
